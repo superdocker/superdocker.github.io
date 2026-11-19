@@ -1,99 +1,505 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Nav from '../components/Nav.astro';
-import Footer from '../components/Footer.astro';
-import PubEntry from '../components/PubEntry.astro';
-import publications from '../data/publications.json';
+import pubData from '../data/publications.json';
 
-const selected = publications.filter((p) => p.selected);
+const MY_NAME = 'Janghwan Lee';
+
+// Publications as formatted in the CV. `key` links to publications.json for PDF / abstract.
+const pubs = [
+  { key: 'reset', authors: ['Sihwa Lee*', 'Janghwan Lee*', 'Donghoon Yoo', 'Jae Gon Kim', 'Hanyul Ryu', 'Soojung Ryu', 'Jungwook Choi'], title: 'ReSET: Accurate Latency-Critical NVFP4 Reasoning via Step-Aware Temperature Scaling', venue: 'Conference on Neural Information Processing Systems (NeurIPS)', year: '2026' },
+  { key: 'reqat', authors: ['Janghwan Lee', 'Sihwa Lee', 'Jinseok Kim', 'Yongjik Kim', 'Jieun Lim', 'Jinwook Oh', 'Jungwook Choi'], title: 'ReQAT: Achieving Full-Precision Reasoning Accuracy with 4-bit Floating-Point Quantization-Aware Training', venue: 'International Conference on Machine Learning (ICML)', year: '2026', note: 'Spotlight & Oral' },
+  { key: 'amxfp4', authors: ['Janghwan Lee', 'Jiwoong Park', 'Jinseok Kim', 'Yongjik Kim', 'Jungju Oh', 'Jinwook Oh', 'Jungwook Choi'], title: 'AMXFP4: Taming Activation Outliers with Asymmetric Microscaling Floating-Point for 4-bit LLM Inference', venue: 'Findings of the Association for Computational Linguistics (ACL Findings)', year: '2025' },
+  { key: 'rilq', authors: ['Geonho Lee*', 'Janghwan Lee*', 'Sukjin Hong*', 'Minsoo Kim', 'Euijai Ahn', 'Du-Seong Chang', 'Jungwook Choi'], title: 'RILQ: Rank-Insensitive LoRA-based Quantization Error Compensation for Boosting 2-bit Large Language Model Accuracy', venue: 'AAAI Conference on Artificial Intelligence (AAAI)', year: '2025' },
+  { key: 'qdpo', authors: ['Janghwan Lee*', 'Seongmin Park*', 'Sukjin Hong', 'Minsoo Kim', 'Du-Seong Chang', 'Jungwook Choi'], title: 'Improving Conversational Abilities of Quantized Large Language Models via Direct Preference Alignment', venue: 'Annual Meeting of the Association for Computational Linguistics (ACL)', year: '2024', note: 'Oral' },
+  { key: 'isp2dla', authors: ['Dong-eon Won*', 'Yeeun Kim*', 'Janghwan Lee', 'Minjae Lee', 'Jonghyun Bae', 'Jongjoo Park', 'Jeongyong Song', 'Jungwook Choi'], title: 'ISP2DLA: Automated Deep Learning Accelerator Design for On-Sensor Image Signal Processing', venue: 'IEEE International Conference on Application-Specific Systems, Architectures and Processors (ASAP)', year: '2024' },
+  { key: 'spade', authors: ['Minjae Lee', 'Seongmin Park', 'Hyungmin Kim', 'Minyong Yoon', 'Janghwan Lee', 'Junwon Choi', 'Nam Sung Kim', 'Mingu Kang', 'Jungwook Choi'], title: 'SPADE: Sparse Pillar-based 3D Object Detection Accelerator for Autonomous Driving', venue: 'IEEE International Symposium on High-Performance Computer Architecture (HPCA)', year: '2024' },
+  { key: 'iceic2024', authors: ['Youngdeok Hwang*', 'Janghwan Lee*', 'Jiwoong Park', 'Jieun Lim', 'Jungwook Choi'], title: 'Searching Optimal Floating-Point Format for Sub-8-Bit Large Language Model Inference', venue: 'International Conference on Electronics, Information, and Communication (ICEIC)', year: '2024', note: 'Oral' },
+  { key: 'emnlp2023', authors: ['Janghwan Lee*', 'Minsoo Kim*', 'Seungcheol Baek', 'Seok Joong Hwang', 'Wonyong Sung', 'Jungwook Choi'], title: 'Enhancing Computation Efficiency in Large Language Models through Weight and Activation Quantization', venue: 'Conference on Empirical Methods in Natural Language Processing (EMNLP)', year: '2023' },
+  { key: 'neurips2023', authors: ['Minsoo Kim', 'Sihwa Lee', 'Janghwan Lee', 'Sukjin Hong', 'Du-Seong Chang', 'Wonyong Sung', 'Jungwook Choi'], title: 'Token-Scaled Logit Distillation for Ternary Weight Generative Language Models', venue: 'Conference on Neural Information Processing Systems (NeurIPS)', year: '2023' },
+  { key: 'icassp2023', authors: ['Janghwan Lee', 'Youngdeok Hwang', 'Jungwook Choi'], title: 'Finding Optimal Numerical Format for Sub-8-bit Post-Training Quantization of Vision Transformers', venue: 'IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)', year: '2023' },
+  { key: 'dac2023', authors: ['Janghyeon Kim', 'Janghwan Lee', 'JeongHo Han', 'Sangheon Lee', 'Jungwook Choi'], title: 'Range-Invariant Approximation of Non-Linear Operations for Efficiently Fine-tuning BERT', venue: 'ACM/IEEE Design Automation Conference (DAC)', year: '2023' },
+  { key: 'aicas2022', authors: ['Janghwan Lee', 'Jungwook Choi'], title: 'Optimizing Exponent Bias for Sub-8bit Floating-Point Inference of Fine-tuned Transformers', venue: 'IEEE International Conference on Artificial Intelligence Circuits and Systems (AICAS)', year: '2022', note: 'Oral' },
+].map((p) => {
+  const extra = pubData.find((d) => d.key === p.key);
+  const first = p.authors.some((a, i) => a.replace('*', '') === MY_NAME && (i === 0 || a.includes('*')));
+  return { ...p, pdf: extra?.pdf, abstract: extra?.abstract, first };
+});
+
+const honors = [
+  ['Gold Reviewer', ', International Conference on Machine Learning (ICML)', '2026'],
+  ['Excellence in Research and Education Award', ', ENRICH IT Award, 4th Stage BK21', '2025'],
+  ['First Place', ', Model Compression Track, AI Grand Challenge, Ministry of Science and ICT, Korea', '2020'],
+  ['Integrated Ph.D. Course Scholarship', ' (Full Tuition), Hanyang University', '2020–2022'],
+  ['Research Scholarship', ' (KRW 24M total), ISRC', '2020–2022'],
+];
+
+const ext = { target: '_blank', rel: 'noopener noreferrer' };
 ---
 
-<Layout title="Janghwan Lee">
-  <Nav />
-  <main class="max-w-3xl mx-auto px-6 py-8 flex-1">
+<Layout title="Janghwan Lee" description="Janghwan Lee — Machine Learning Engineer at Qualcomm AI Research, working on efficient AI and quantization.">
+  <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" />
 
-    <!-- Profile -->
-    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-6">
-      <div class="flex flex-col gap-2.5">
-        <div>
-          <h1 class="text-2xl font-semibold text-zinc-900 tracking-tight">Janghwan Lee</h1>
-          <p class="mt-1 text-sm text-zinc-500">
-            Machine Learning Engineer · Qualcomm AI Research
-          </p>
-        </div>
-
-        <!-- Social links -->
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-zinc-500">
-          <a
-            href="https://scholar.google.co.kr/citations?user=_SJm7y4AAAAJ&hl"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="hover:text-zinc-900 transition-colors flex items-center gap-1"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-            Google Scholar
-          </a>
-          <a
-            href="https://github.com/superdocker"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="hover:text-zinc-900 transition-colors flex items-center gap-1"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-            GitHub
-          </a>
-          <a
-            href="https://linkedin.com/in/janghwan-lee-48026a297"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="hover:text-zinc-900 transition-colors flex items-center gap-1"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-            LinkedIn
-          </a>
-        </div>
-      </div>
-
-      <!-- Profile photo -->
-      <div class="sm:shrink-0">
-        <img
-          src="/img/profile.jpeg"
-          alt="Janghwan Lee"
-          width="120"
-          height="120"
-          class="rounded-full object-cover w-24 h-24 sm:w-28 sm:h-28 ring-1 ring-zinc-200"
-        />
-      </div>
+  <div class="desk">
+    <div class="toolbar">
+      <a class="dl" href="/pdf/cv_janghwan.pdf" {...ext}>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download CV
+      </a>
     </div>
 
-    <!-- Bio -->
-    <div class="mt-5 text-sm text-zinc-600 leading-6">
-      <p>
-        I am a Machine Learning Engineer at Qualcomm AI Research, where I work on on-device AI agents. My research interests lie broadly in <strong class="text-zinc-800 font-medium">Efficient AI</strong>, spanning model quantization, reduced-precision numerical formats, and hardware-aware algorithm design for scalable deep learning inference. I received my Ph.D. in Electronic Engineering from Hanyang University, where I was advised by Prof.{' '}<a href="https://scholar.google.co.kr/citations?user=YPT98zwAAAAJ&hl=en" target="_blank" rel="noopener noreferrer" class="text-zinc-800 underline underline-offset-2 hover:text-blue-700 transition-colors">Jungwook Choi</a>{' '}in the{' '}<a href="https://sites.google.com/view/aihalab" target="_blank" rel="noopener noreferrer" class="text-zinc-800 underline underline-offset-2 hover:text-blue-700 transition-colors">Artificial Intelligence Hardware and Algorithm Lab</a>.
+    <article class="paper">
+      <header class="head">
+        <div class="id">
+        <h1>Janghwan Lee</h1>
+        <p class="contact">
+          <a href="mailto:janghwan95@gmail.com">janghwan95@gmail.com</a>
+          <span class="sep">|</span>
+          <a href="https://scholar.google.co.kr/citations?user=_SJm7y4AAAAJ&hl" {...ext}>Google Scholar</a>
+          <span class="sep">|</span>
+          <a href="https://github.com/superdocker" {...ext}>GitHub</a>
+          <span class="sep">|</span>
+          <a href="https://linkedin.com/in/janghwan-lee-48026a297" {...ext}>LinkedIn</a>
+        </p>
+        </div>
+        <img class="photo" src="/img/profile.jpeg" alt="Janghwan Lee" width="96" height="120" />
+      </header>
+
+      <p class="bio just">
+        I am a Machine Learning Engineer at Qualcomm AI Research, where I work on on-device AI agents. My research interests lie broadly in <strong>Efficient AI</strong>, spanning model quantization, reduced-precision numerical formats, and hardware-aware algorithm design for scalable deep learning inference. I received my Ph.D. in Electronic Engineering from Hanyang University, where I was advised by Prof.&nbsp;<a class="ink" href="https://scholar.google.co.kr/citations?user=YPT98zwAAAAJ&hl=en" {...ext}>Jungwook Choi</a> in the <a class="ink" href="https://sites.google.com/view/aihalab" {...ext}>Artificial Intelligence Hardware and Algorithm Lab</a>.
       </p>
-    </div>
 
-    <!-- Selected Publications -->
-    <div class="mt-8">
-      <div class="flex items-center justify-between mb-1">
-        <h2 class="text-sm font-semibold text-zinc-900 tracking-wider">
-          Selected Publications
+      <section>
+        <h2>Experience</h2>
+        <div class="entry">
+          <div class="row"><strong>Qualcomm AI Research</strong><span>Mar 2026 – Present</span></div>
+          <div class="row"><em>Engineer, Senior</em><em>Seoul, Republic of Korea</em></div>
+          <div><em>Research area:</em> On-Device AI Agent</div>
+        </div>
+        <div class="entry">
+          <div class="row"><strong>Samsung Advanced Institute of Technology (SAIT)</strong><span>Jul 2023 – Sep 2023</span></div>
+          <div class="row"><em>Research Intern</em><em>Suwon, Republic of Korea</em></div>
+          <div><em>Research area:</em> Large-scale AI</div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Education</h2>
+        <div class="entry">
+          <div class="row"><strong>Hanyang University</strong><span>Mar 2020 – Aug 2026</span></div>
+          <div class="row"><em>Integrated Ph.D., Electronic Engineering</em><em>Seoul, Republic of Korea</em></div>
+          <div><em>Advisor:</em> Prof. <a class="ink" href="https://scholar.google.co.kr/citations?user=YPT98zwAAAAJ&hl=en" {...ext}>Jungwook Choi</a>&ensp;(<a class="ink" href="https://sites.google.com/view/aihalab" {...ext}>AI Hardware &amp; Algorithm Lab</a>)</div>
+          <div><em>Thesis:</em> Task-Aware Quantization Methods for Efficient Reduced-Precision Inference in Large Language Models</div>
+        </div>
+        <div class="entry">
+          <div class="row"><strong>Hanyang University</strong><span>Mar 2014 – Feb 2020</span></div>
+          <div class="row"><em>B.S., Electronic Engineering</em><em>Seoul, Republic of Korea</em></div>
+          <div><em>Advisor:</em> Prof. Kiseok Chung</div>
+          <div><em>Thesis:</em> Fast Face Detector Using DCT Coefficients</div>
+        </div>
+      </section>
+
+      <section id="publications">
+        <h2 class="with-control">
+          <span>Publications</span>
+          <span class="toggle" role="group" aria-label="Filter publications">
+            <button type="button" data-filter="all" aria-pressed="true">All</button>
+            <span class="slash">/</span>
+            <button type="button" data-filter="first" aria-pressed="false">First author</button>
+          </span>
         </h2>
-        <a
-          href="/publications"
-          class="text-xs text-zinc-400 hover:text-zinc-700 transition-colors"
-        >
-          View all →
-        </a>
-      </div>
-      <p class="text-xs text-zinc-400 mb-2 flex items-center gap-1.5">
-        <span class="inline-block w-4 h-3 rounded bg-blue-50"></span>
-        First author / co-first author
-      </p>
-      <div class="border-t border-zinc-200 divide-y divide-zinc-100">
-        {selected.map((pub) => <PubEntry pub={pub} />)}
-      </div>
-    </div>
-  </main>
-  <Footer />
+        <p class="legend"><em><sup>⋆</sup> denotes equal contribution. <strong>Boldface</strong> indicates the author.</em></p>
+        <ol class="pubs">
+          {pubs.map((p) => (
+            <li data-first={p.first ? 'true' : 'false'}>
+              {p.authors.map((a, i) => {
+                const name = a.replace('*', '');
+                const sep = i === p.authors.length - 1 ? '' : i === p.authors.length - 2 ? (p.authors.length > 2 ? ', and ' : ' and ') : ', ';
+                return <>{name === MY_NAME ? <strong>{name}</strong> : name}{a.includes('*') && <sup>⋆</sup>}{sep}</>;
+              })}. “{p.pdf ? <a class="title" href={p.pdf} {...ext}>{p.title}</a> : p.title}.” <em>{p.venue}</em>, {p.year}.{p.note && <em> ({p.note})</em>}
+              {p.abstract && (
+                <>
+                  {' '}<button type="button" class="abs-btn" aria-expanded="false">[abstract]</button>
+                  <p class="abs" hidden>{p.abstract}</p>
+                </>
+              )}
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section>
+        <h2>Honors &amp; Awards</h2>
+        <ul class="bullets">
+          {honors.map(([b, rest, y]) => (
+            <li class="row"><span><strong>{b}</strong>{rest}</span><span class="nowrap">{y}</span></li>
+          ))}
+        </ul>
+      </section>
+
+      <section>
+        <h2>Technical Skills</h2>
+        <dl class="skills">
+          <dt>Languages:</dt><dd>Python, C, C++</dd>
+          <dt>Frameworks:</dt><dd>PyTorch, Hugging Face Transformers</dd>
+          <dt>Platforms:</dt><dd>Linux, Git, Docker</dd>
+        </dl>
+      </section>
+    </article>
+  </div>
 </Layout>
+
+<style is:global>
+  body {
+    background: #e9e9e7;
+  }
+</style>
+
+<style>
+  .desk {
+    --ink: #111;
+    --muted: #555;
+    --rule: #111;
+    padding: 28px 16px 64px;
+    font-family: 'Tinos', 'Times New Roman', Times, serif;
+    color: var(--ink);
+  }
+
+  .toolbar {
+    max-width: 816px;
+    margin: 0 auto 10px;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .dl {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid #c9c9c6;
+    border-radius: 3px;
+    padding: 5px 12px;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .dl:hover {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+
+  .paper {
+    max-width: 816px; /* US Letter at 96dpi */
+    margin: 0 auto;
+    background: #fff;
+    padding: 64px 72px 72px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 8px 28px rgba(0, 0, 0, 0.08);
+    font-size: 15.5px;
+    line-height: 1.38;
+  }
+
+  /* Header */
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 16px;
+  }
+  .bio {
+    margin: 0 0 4px;
+  }
+  .head h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    letter-spacing: 0.01em;
+  }
+  .contact {
+    margin: 0;
+    font-size: 15px;
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .contact a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .contact a:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .sep {
+    margin: 0 0.8em;
+    color: var(--muted);
+  }
+  .photo {
+    flex-shrink: 0;
+    width: 96px;
+    height: 120px;
+    object-fit: cover;
+    border: 1px solid #ddd;
+  }
+
+  /* Sections */
+  section {
+    margin-top: 16px;
+  }
+  h2 {
+    font-size: 16.5px;
+    font-weight: 700;
+    font-variant-caps: small-caps;
+    letter-spacing: 0.03em;
+    margin: 0 0 6px;
+    padding-bottom: 1px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .with-control {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .just {
+    margin: 0;
+    text-align: justify;
+    hyphens: auto;
+  }
+  .entry + .entry {
+    margin-top: 9px;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .row > :last-child {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .ink {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px dotted #888;
+  }
+  .ink:hover {
+    border-bottom-style: solid;
+    border-bottom-color: var(--ink);
+  }
+
+  /* Publications toggle */
+  .toggle {
+    font-variant-caps: normal;
+    font-weight: 400;
+    font-size: 13px;
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+  .toggle button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0 2px;
+    cursor: pointer;
+  }
+  .toggle button:hover {
+    color: var(--ink);
+  }
+  .toggle button[aria-pressed='true'] {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .slash {
+    margin: 0 2px;
+    color: #aaa;
+  }
+
+  .legend {
+    margin: 0 0 6px;
+    font-size: 14px;
+  }
+  .legend strong {
+    font-style: italic;
+  }
+  sup {
+    font-size: 0.8em;
+    line-height: 0;
+  }
+
+  .pubs {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 2.9em;
+    counter-reset: pub;
+  }
+  .pubs li {
+    counter-increment: pub;
+    position: relative;
+    margin-bottom: 6px;
+  }
+  .pubs li::before {
+    content: '[' counter(pub) ']';
+    position: absolute;
+    left: -2.9em;
+    width: 2.4em;
+    text-align: right;
+    font-size: 0.88em;
+    top: 0.08em;
+  }
+  .pubs.only-first li[data-first='false'] {
+    display: none;
+  }
+  .title {
+    color: inherit;
+    text-decoration: none;
+  }
+  .title:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .abs-btn {
+    font: inherit;
+    font-size: 0.82em;
+    color: #777;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  .abs-btn:hover,
+  .abs-btn[aria-expanded='true'] {
+    color: var(--ink);
+  }
+  .abs {
+    margin: 4px 0 8px;
+    padding-left: 10px;
+    border-left: 1px solid #bbb;
+    font-size: 0.9em;
+    color: #333;
+    text-align: justify;
+  }
+
+  .bullets {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 1.1em;
+  }
+  .bullets li {
+    position: relative;
+  }
+  .bullets li::before {
+    content: '•';
+    position: absolute;
+    left: -0.9em;
+  }
+  .nowrap {
+    white-space: nowrap;
+  }
+
+  .skills {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 2px 14px;
+    margin: 0;
+  }
+  .skills dt {
+    font-weight: 700;
+  }
+  .skills dd {
+    margin: 0;
+  }
+
+  /* Phone */
+  @media (max-width: 640px) {
+    .desk {
+      padding: 12px 0 32px;
+    }
+    .toolbar {
+      padding: 0 16px;
+    }
+    .paper {
+      padding: 28px 16px 36px;
+      font-size: 15px;
+      box-shadow: none;
+    }
+    .head {
+      gap: 12px;
+    }
+    .head h1 {
+      font-size: 24px;
+    }
+    .photo {
+      width: 72px;
+      height: 90px;
+    }
+    .contact {
+      column-gap: 14px;
+    }
+    .contact .sep {
+      display: none;
+    }
+    .row {
+      flex-direction: column;
+      gap: 0;
+    }
+    .row > :last-child {
+      text-align: left;
+    }
+    .entry .row:first-child > :last-child {
+      color: var(--muted);
+    }
+    .with-control {
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .just {
+      text-align: left;
+      hyphens: manual;
+    }
+  }
+
+  @media print {
+    :global(body) {
+      background: #fff;
+    }
+    .toolbar,
+    .toggle,
+    .abs-btn {
+      display: none;
+    }
+    .desk {
+      padding: 0;
+    }
+    .paper {
+      box-shadow: none;
+      padding: 0;
+    }
+  }
+</style>
+
+<script>
+  const list = document.querySelector('.pubs');
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.toggle button');
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const onlyFirst = btn.dataset.filter === 'first';
+      list?.classList.toggle('only-first', onlyFirst);
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('.abs-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const abs = btn.nextElementSibling as HTMLElement | null;
+      if (!abs) return;
+      abs.hidden = !abs.hidden;
+      btn.setAttribute('aria-expanded', String(!abs.hidden));
+      btn.textContent = abs.hidden ? '[abstract]' : '[hide]';
+    });
+  });
+</script>
