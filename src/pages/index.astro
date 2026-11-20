@@ -52,7 +52,7 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
         <div class="id">
         <h1>Janghwan Lee</h1>
         <p class="contact">
-          <a href="mailto:janghwan95@gmail.com">janghwan95@gmail.com</a>
+          <a class="mail" href="#" data-m="bW9jLmxpYW1nQDU5bmF3aGduYWo=">Email</a>
           <span class="sep">|</span>
           <a href="https://scholar.google.co.kr/citations?user=_SJm7y4AAAAJ&hl" {...ext}>Google Scholar</a>
           <span class="sep">|</span>
@@ -483,6 +483,15 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
 </style>
 
 <script>
+  // Email is stored encoded (reversed + base64) and only assembled on click, so it never appears in the HTML.
+  document.querySelectorAll<HTMLAnchorElement>('a.mail').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const addr = atob(link.dataset.m ?? '').split('').reverse().join('');
+      window.location.href = 'mailto:' + addr;
+    });
+  });
+
   const list = document.querySelector('.pubs');
   const buttons = document.querySelectorAll<HTMLButtonElement>('.toggle button');
   buttons.forEach((btn) => {
