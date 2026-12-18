@@ -1,5 +1,27 @@
 [
   {
+    "key": "rtr",
+    "abbr": "ICLR 2027",
+    "title": "Retrieve-then-Reason: Always-On Proactive Assistance with On-Demand Reasoning",
+    "authors": ["Janghwan Lee*", "Jungsoo Lee*", "Jihwan Bang*", "Seunghan Yang", "Hyolim Kang", "Manjin Kim", "Kyuwoong Hwang", "Juntae Lee"],
+    "venue": "Fifteenth International Conference on Learning Representations (ICLR)",
+    "year": 2027,
+    "pdf": "",
+    "selected": true,
+    "abstract": ""
+  },
+  {
+    "key": "kpv",
+    "abbr": "ICLR 2027",
+    "title": "Keeping Pace with Video: Online Multimodal Memory Construction",
+    "authors": ["Jihwan Bang", "Jungsoo Lee", "Hyolim Kang", "Janghwan Lee", "Juntae Lee"],
+    "venue": "Fifteenth International Conference on Learning Representations (ICLR)",
+    "year": 2027,
+    "pdf": "",
+    "selected": true,
+    "abstract": ""
+  },
+  {
     "key": "reset",
     "abbr": "NeurIPS 2026",
     "title": "ReSET: Accurate Latency-Critical NVFP4 Reasoning via Step-Aware Temperature Scaling",
