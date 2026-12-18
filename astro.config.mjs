@@ -5,4 +5,8 @@ export default defineConfig({
   site: 'https://superdocker.github.io',
   integrations: [tailwind()],
   output: 'static',
+  redirects: {
+    '/publications': '/',
+    '/cv': '/',
+  },
 });
