@@ -113,17 +113,23 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
         <ol class="pubs">
           {pubs.map((p) => (
             <li data-first={p.first ? 'true' : 'false'}>
-              {p.authors.map((a, i) => {
-                const name = a.replace('*', '');
-                const sep = i === p.authors.length - 1 ? '' : i === p.authors.length - 2 ? (p.authors.length > 2 ? ', and ' : ' and ') : ', ';
-                return <>{name === MY_NAME ? <strong>{name}</strong> : name}{a.includes('*') && <sup>⋆</sup>}{sep}</>;
-              })}. “{p.pdf ? <a class="title" href={p.pdf} {...ext}>{p.title}</a> : p.title}.” <em>{p.venue}</em>, {p.year}.{p.note && <em> ({p.note})</em>}
-              {p.abstract && (
-                <>
-                  {' '}<button type="button" class="abs-btn" aria-expanded="false">[abstract]</button>
-                  <p class="abs" hidden>{p.abstract}</p>
-                </>
-              )}
+              <div class="p-title">{p.pdf ? <a class="title" href={p.pdf} {...ext}>{p.title}</a> : p.title}</div>
+              <div class="p-authors">
+                {p.authors.map((a, i) => {
+                  const name = a.replace('*', '');
+                  const sep = i === p.authors.length - 1 ? '' : ', ';
+                  return <>{name === MY_NAME ? <strong>{name}</strong> : name}{a.includes('*') && <sup>⋆</sup>}{sep}</>;
+                })}
+              </div>
+              <div class="p-venue">
+                <em>{p.venue}</em>, {p.year}{p.note && <span class="p-note"> · {p.note}</span>}
+                {p.abstract && (
+                  <>
+                    {' '}<button type="button" class="abs-btn" aria-expanded="false">[abstract]</button>
+                  </>
+                )}
+              </div>
+              {p.abstract && <p class="abs" hidden>{p.abstract}</p>}
             </li>
           ))}
         </ol>
@@ -342,7 +348,19 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
   .pubs li {
     counter-increment: pub;
     position: relative;
-    margin-bottom: 6px;
+    margin-bottom: 14px;
+  }
+  .p-title {
+    font-weight: 600;
+  }
+  .p-authors,
+  .p-venue {
+    font-size: 0.92em;
+    color: #333;
+  }
+  .p-note {
+    font-weight: 600;
+    color: var(--ink);
   }
   .pubs li::before {
     content: '[' counter(pub) ']';
@@ -506,7 +524,7 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
 
   document.querySelectorAll<HTMLButtonElement>('.abs-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const abs = btn.nextElementSibling as HTMLElement | null;
+      const abs = btn.closest('li')?.querySelector<HTMLElement>('.abs') ?? null;
       if (!abs) return;
       abs.hidden = !abs.hidden;
       btn.setAttribute('aria-expanded', String(!abs.hidden));
